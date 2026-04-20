@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Planning Chauffeurs</title>
+<!-- PWA iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Planning"/>
+<meta name="theme-color" content="#1A1917"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231A1917'/><text y='68' x='50' text-anchor='middle' font-size='52' fill='white'>🚛</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F5F4F0;
+  --surface:#FFFFFF;
+  --surface2:#F0EFE9;
+  --border:#E2E0D8;
+  --text:#1A1917;
+  --text2:#6B6860;
+  --text3:#A8A69E;
+  --accent:#1A1917;
+  --t2-bg:#EBF3FF;--t2-text:#1A4A8A;--t2-border:#B8D0F5;
+  --t1-bg:#E8F5EE;--t1-text:#145A30;--t1-border:#A8DDB8;
+  --t3-bg:#EFF9E8;--t3-text:#2D5A10;--t3-border:#B8E098;
+  --t4-bg:#F0EEFF;--t4-text:#3D2A8A;--t4-border:#C8B8F5;
+  --t5-bg:#FFF0F5;--t5-text:#8A1A45;--t5-border:#F5B8D0;
+  --t6-bg:#FFF8E8;--t6-text:#7A4A00;--t6-border:#F5D898;
+  --t7-bg:#F2F2F0;--t7-text:#3A3A38;--t7-border:#C8C8C0;
+  --abs-bg:#FEF3E2;--abs-text:#92400E;
+  --radius:10px;--radius-sm:6px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+/* Header */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo svg{width:18px;height:18px;fill:white}
+.app-name{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+.app-sub{font-size:12px;color:var(--text3);margin-top:1px}
+/* Month nav */
+.month-nav{display:flex;align-items:center;gap:10px}
+.month-nav button{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);font-size:14px;transition:background .15s}
+.month-nav button:hover{background:var(--border)}
+.month-label{font-size:14px;font-weight:600;min-width:140px;text-align:center;letter-spacing:-0.2px}
+/* Main */
+.main{padding:20px 24px;max-width:1400px;margin:0 auto}
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--surface2);border-radius:var(--radius);padding:4px;width:fit-content;border:1px solid var(--border)}
+.tab{padding:6px 16px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:all .15s}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.section{display:none}.section.active{display:block}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:600;letter-spacing:-1px;font-family:'DM Mono',monospace}
+/* Table */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--surface2);font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th.dl{text-align:left;padding-left:16px}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:8px 6px;text-align:center;vertical-align:middle}
+tbody td.dn{text-align:left;padding-left:12px;font-weight:500;font-size:13px;white-space:nowrap}
+.badge{display:inline-block;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:opacity .1s;white-space:nowrap}
+.badge:hover{opacity:.8}
+.badge-t2{background:var(--t2-bg);color:var(--t2-text);border-color:var(--t2-border)}
+.badge-t1{background:var(--t1-bg);color:var(--t1-text);border-color:var(--t1-border)}
+.badge-t3{background:var(--t3-bg);color:var(--t3-text);border-color:var(--t3-border)}
+.badge-t4{background:var(--t4-bg);color:var(--t4-text);border-color:var(--t4-border)}
+.badge-t5{background:var(--t5-bg);color:var(--t5-text);border-color:var(--t5-border)}
+.badge-t6{background:var(--t6-bg);color:var(--t6-text);border-color:var(--t6-border)}
+.badge-t7{background:var(--t7-bg);color:var(--t7-text);border-color:var(--t7-border)}
+.badge-abs{background:var(--abs-bg);color:var(--abs-text);border-color:#FBBF7A}
+.count-t2{color:var(--t2-text);font-weight:600;font-family:'DM Mono',monospace}
+.count-lg{color:var(--t1-text);font-weight:600;font-family:'DM Mono',monospace}
+/* Avatar */
+.av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-right:8px;vertical-align:middle;flex-shrink:0}
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px;border-top:1px solid var(--border)}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.leg-dot{width:10px;height:10px;border-radius:3px;border:1px solid transparent}
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title span{font-size:16px}
+.driver-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.driver-row input{flex:1;padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border .15s}
+.driver-row input:focus{border-color:#999}
+.btn{padding:7px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn.sm{padding:5px 10px;font-size:11px}
+.add-abs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.add-abs select,.add-abs input[type=date]{font-size:12px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none}
+.abs-list{max-height:180px;overflow-y:auto}
+.abs-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.abs-item:last-child{border-bottom:none}
+.del-btn{background:none;border:none;color:#EF4444;cursor:pointer;font-size:15px;padding:0 4px;line-height:1}
+/* Recap */
+.recap-table{width:100%;border-collapse:collapse;font-size:12px}
+.recap-table th{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:10px 8px;border-bottom:1px solid var(--border);text-align:center}
+.recap-table th.dl{text-align:left;padding-left:16px}
+.recap-table td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center}
+.recap-table td.dl{text-align:left;padding-left:16px;font-weight:500}
+.recap-table tr:last-child td{border-bottom:none}
+.mini-badge{display:inline-block;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+.pill-ok{background:#E8F5EE;color:#145A30;border-radius:99px;padding:3px 12px;font-size:11px;font-weight:500}
+.pill-warn{background:var(--abs-bg);color:var(--abs-text);border-radius:99px;padding:3px 12px;font-size:11px;font-weight:500}
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;border:1px solid var(--border);padding:24px;width:320px;max-width:95vw;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:16px}
+.modal select{width:100%;padding:9px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;margin-bottom:16px;outline:none}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+/* Note */
+.note{font-size:11px;color:var(--text3);margin-top:10px;padding:10px 14px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border)}
+/* Save indicator */
+.save-indicator{position:fixed;bottom:16px;right:16px;background:var(--accent);color:white;font-size:12px;font-weight:500;padding:8px 14px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:300}
+.save-indicator.show{opacity:1}
+@media(max-width:700px){
+  .settings-grid{grid-template-columns:1fr}
+  .header{flex-direction:column;gap:10px;align-items:flex-start;padding:12px 16px}
+  .main{padding:12px 14px}
+  .tabs{width:100%}
+  .tab{flex:1;text-align:center;padding:6px 8px;font-size:11px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat-value{font-size:20px}
+  .month-nav{width:100%;justify-content:space-between}
+  .app-sub{display:none}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .save-indicator{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M8 4a2 2 0 00-2 2v1H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-2V6a2 2 0 00-2-2H8zm0 2h8v1H8V6zm-4 3h16v9H4V9zm2 2v2h2v-2H6zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg>
+    </div>
+    <div>
+      <div class="app-name">Planning Chauffeurs</div>
+      <div class="app-sub">7 chauffeurs · 8 camions · Lun / Mer / Jeu / Ven</div>
+    </div>
+  </div>
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">&#8592;</button>
+    <div class="month-label" id="month-label"></div>
+    <button onclick="changeMonth(1)">&#8594;</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('planning',this)">Planning</button>
+    <button class="tab" onclick="showTab('recap',this)">Équité</button>
+    <button class="tab" onclick="showTab('settings',this)">Chauffeurs & absences</button>
+  </div>
+
+  <!-- PLANNING -->
+  <div class="section active" id="section-planning">
+    <div class="stats" id="stats"></div>
+    <div class="table-card">
+      <div class="table-wrap"><table id="main-table"></table></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="note">💡 Cliquez sur n'importe quelle case pour modifier manuellement l'affectation d'une tournée.</div>
+  </div>
+
+  <!-- EQUITE -->
+  <div class="section" id="section-recap">
+    <div class="table-card">
+      <div class="table-wrap"><table class="recap-table" id="recap-table"></table></div>
+    </div>
+    <div class="note">Le tableau montre combien de fois chaque chauffeur a effectué chaque tournée ce mois-ci. L'objectif est que les chiffres soient équilibrés.</div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="section" id="section-settings">
+    <div class="settings-grid">
+      <div class="card">
+        <div class="card-title"><span>👤</span> Noms des chauffeurs</div>
+        <div id="driver-inputs"></div>
+        <button class="btn primary" style="margin-top:6px" onclick="saveDriverNames()">Enregistrer les noms</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📅</span> Absences & congés</div>
+        <div class="add-abs">
+          <select id="abs-driver" style="flex:1"></select>
+          <input type="date" id="abs-date"/>
+          <button class="btn sm primary" onclick="addAbsence()">+ Ajouter</button>
+        </div>
+        <div class="abs-list" id="abs-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="save-indicator" id="save-indicator">✓ Sauvegardé</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <select id="modal-select"></select>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn primary" onclick="confirmChange()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const AV_COLORS=['#BFDBFE','#A7F3D0','#FECACA','#FDE68A','#DDD6FE','#FBCFE8','#BAE6FD'];
+const AV_TEXT=['#1E3A5F','#064E3B','#7F1D1D','#78350F','#4C1D95','#831843','#0C4A6E'];
+const WORK_DAYS=[1,3,4,5];
+const MONTHS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const DAY_NAMES=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const TOURNEE_COURTE='T2';
+const TOURNEES_LONGUES=['T1','T3','T4','T5','T6','T7'];
+const ALL_TOURNEES=[TOURNEE_COURTE,...TOURNEES_LONGUES];
+const T_CLASSES={'T2':'badge-t2','T1':'badge-t1','T3':'badge-t3','T4':'badge-t4','T5':'badge-t5','T6':'badge-t6','T7':'badge-t7'};
+const T_MINI={'T2':'var(--t2-bg)','T1':'var(--t1-bg)','T3':'var(--t3-bg)','T4':'var(--t4-bg)','T5':'var(--t5-bg)','T6':'var(--t6-bg)','T7':'var(--t7-bg)'};
+const T_MINITXT={'T2':'var(--t2-text)','T1':'var(--t1-text)','T3':'var(--t3-text)','T4':'var(--t4-text)','T5':'var(--t5-text)','T6':'var(--t6-text)','T7':'var(--t7-text)'};
+
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxttNCprh53WNZoMmoy2lCV6Qut5bBHN8DzugHVai0dI1W2n51HPI8EeKPdu9kWId2d/exec';
+const STORAGE_KEY='planning_chauffeurs_v1';
+let drivers=['Chauffeur 1','Chauffeur 2','Chauffeur 3','Chauffeur 4','Chauffeur 5','Chauffeur 6','Chauffeur 7'];
+let absences={};
+let overrides={};
+let currentYear,currentMonth,modalSlot=null;
+let saveTimeout=null;
+
+function showIndicator(msg,color){
+  const ind=document.getElementById('save-indicator');
+  ind.textContent=msg;
+  ind.style.background=color||'#1A1917';
+  ind.classList.add('show');
+  clearTimeout(ind._t);
+  ind._t=setTimeout(()=>ind.classList.remove('show'),2500);
+}
+
+function saveData(){
+  // Sauvegarde locale immédiate
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({drivers,absences,overrides}));}catch(e){}
+  showIndicator('💾 Sauvegarde...');
+  // Envoi vers Google Sheets (debounce 800ms)
+  clearTimeout(saveTimeout);
+  saveTimeout=setTimeout(()=>{
+    const payload=JSON.stringify({drivers,absences,overrides});
+    fetch(SCRIPT_URL,{method:'POST',body:payload,mode:'no-cors'})
+      .then(()=>showIndicator('✓ Synchronisé','#145A30'))
+      .catch(()=>showIndicator('⚠ Hors ligne (local OK)','#92400E'));
+  },800);
+}
+
+async function loadData(){
+  // D'abord charger depuis localStorage (rapide)
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){const d=JSON.parse(raw);if(d.drivers&&d.drivers.length===7)drivers=d.drivers;if(d.absences)absences=d.absences;if(d.overrides)overrides=d.overrides;}
+  }catch(e){}
+  // Puis charger depuis Google Sheets (synchro)
+  showIndicator('🔄 Chargement...');
+  try{
+    const res=await fetch(SCRIPT_URL+'?t='+Date.now());
+    const txt=await res.text();
+    if(txt&&txt!=='{}'){
+      const d=JSON.parse(txt);
+      if(d.drivers&&d.drivers.length===7)drivers=d.drivers;
+      if(d.absences)absences=d.absences;
+      if(d.overrides)overrides=d.overrides;
+      // Mettre à jour le cache local
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify({drivers,absences,overrides}));}catch(e){}
+      showIndicator('✓ Données à jour','#145A30');
+    } else {
+      showIndicator('✓ Prêt','#145A30');
+    }
+  }catch(e){
+    showIndicator('📱 Mode hors ligne','#92400E');
+  }
+  renderAll();
+}
+
+function initDate(){const n=new Date();currentYear=n.getFullYear();currentMonth=n.getMonth();}
+function changeMonth(d){currentMonth+=d;if(currentMonth<0){currentMonth=11;currentYear--;}if(currentMonth>11){currentMonth=0;currentYear++;}renderAll();}
+function getWorkDays(y,m){const days=[],d=new Date(y,m,1);while(d.getMonth()===m){if(WORK_DAYS.includes(d.getDay()))days.push(new Date(d));d.setDate(d.getDate()+1);}return days;}
+function dk(d){return d.toISOString().slice(0,10);}
+function ini(dr){return dr.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+
+function buildPlanning(workDays){
+  const plan={};drivers.forEach(dr=>{plan[dr]={};});
+  let t2Off=0,lOff=0;
+  workDays.forEach(day=>{
+    const k=dk(day);
+    const absent=drivers.filter(dr=>(absences[dr]||[]).includes(k));
+    const available=drivers.filter(dr=>!absent.includes(dr));
+    let t2Driver=null;
+    for(let i=0;i<drivers.length;i++){
+      const c=drivers[(t2Off+i)%drivers.length];
+      if(available.includes(c)){t2Driver=c;t2Off=(t2Off+i+1)%drivers.length;break;}
+    }
+    const longDrivers=available.filter(dr=>dr!==t2Driver);
+    drivers.forEach(dr=>{
+      const ovk=k+':'+dr;
+      if(overrides[ovk]!==undefined)plan[dr][k]=overrides[ovk];
+      else if(absent.includes(dr))plan[dr][k]='ABS';
+      else if(dr===t2Driver)plan[dr][k]=TOURNEE_COURTE;
+      else{const pos=longDrivers.indexOf(dr);plan[dr][k]=TOURNEES_LONGUES[(pos+lOff)%TOURNEES_LONGUES.length];}
+    });
+    lOff=(lOff+1)%TOURNEES_LONGUES.length;
+  });
+  return plan;
+}
+
+function cellHTML(v,k,dr){
+  if(v==='ABS')return`<span class="badge badge-abs">Absent</span>`;
+  const cls=T_CLASSES[v]||'';
+  const icon=v===TOURNEE_COURTE?' ⚡':'';
+  return`<span class="badge ${cls}" onclick="openModal('${k}','${dr}','${v}')">${v}${icon}</span>`;
+}
+
+function renderAll(){
+  document.getElementById('month-label').textContent=MONTHS[currentMonth]+' '+currentYear;
+  const wdays=getWorkDays(currentYear,currentMonth);
+  const plan=buildPlanning(wdays);
+  renderStats(wdays,plan);renderTable(wdays,plan);renderRecap(wdays,plan);renderSettings();renderLegend();
+}
+
+function renderStats(wdays,plan){
+  let t2=0;drivers.forEach(dr=>wdays.forEach(d=>{if(plan[dr][dk(d)]===TOURNEE_COURTE)t2++;}));
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-label">Jours travaillés</div><div class="stat-value">${wdays.length}</div></div>
+    <div class="stat"><div class="stat-label">T2 Toulouse ce mois</div><div class="stat-value">${t2}</div></div>
+    <div class="stat"><div class="stat-label">T2 minimum / chauf.</div><div class="stat-value">${Math.floor(t2/drivers.length)}</div></div>
+    <div class="stat"><div class="stat-label">T2 maximum / chauf.</div><div class="stat-value">${Math.ceil(t2/drivers.length)}</div></div>
+  `;
+}
+
+function renderTable(wdays,plan){
+  let html='<thead><tr><th class="dl">Chauffeur</th>';
+  wdays.forEach(d=>{html+=`<th>${DAY_NAMES[d.getDay()]}<br><span style="font-weight:400;font-size:10px">${d.getDate()}</span></th>`;});
+  html+='<th>T2</th><th>Lgues</th></tr></thead><tbody>';
+  drivers.forEach((dr,di)=>{
+    let tc=0,lc=0;
+    html+=`<tr><td class="dn"><span class="av" style="background:${AV_COLORS[di]};color:${AV_TEXT[di]}">${ini(dr)}</span>${dr}</td>`;
+    wdays.forEach(d=>{const k=dk(d),v=plan[dr][k];if(v===TOURNEE_COURTE)tc++;else if(v!=='ABS')lc++;html+=`<td>${cellHTML(v,k,dr)}</td>`;});
+    html+=`<td class="count-t2">${tc}</td><td class="count-lg">${lc}</td></tr>`;
+  });
+  document.getElementById('main-table').innerHTML=html+'</tbody>';
+}
+
+function renderRecap(wdays,plan){
+  const counts={};
+  drivers.forEach(dr=>{counts[dr]={};ALL_TOURNEES.forEach(t=>{counts[dr][t]=0;});});
+  wdays.forEach(d=>{drivers.forEach(dr=>{const v=plan[dr][dk(d)];if(v&&v!=='ABS')counts[dr][v]=(counts[dr][v]||0)+1;});});
+  let t2Tot=drivers.reduce((s,dr)=>s+counts[dr][TOURNEE_COURTE],0);
+  const minT=Math.floor(t2Tot/drivers.length),maxT=Math.ceil(t2Tot/drivers.length);
+  let html='<thead><tr><th class="dl">Chauffeur</th>';
+  ALL_TOURNEES.forEach(t=>{html+=`<th>${t}${t===TOURNEE_COURTE?' ⚡':''}</th>`;});
+  html+='<th>Équité T2</th></tr></thead><tbody>';
+  drivers.forEach((dr,di)=>{
+    const ok=counts[dr][TOURNEE_COURTE]>=minT&&counts[dr][TOURNEE_COURTE]<=maxT;
+    html+=`<tr><td class="dl"><span class="av" style="background:${AV_COLORS[di]};color:${AV_TEXT[di]}">${ini(dr)}</span>${dr}</td>`;
+    ALL_TOURNEES.forEach(t=>{html+=`<td><span class="mini-badge" style="background:${T_MINI[t]};color:${T_MINITXT[t]}">${counts[dr][t]}</span></td>`;});
+    html+=`<td>${ok?'<span class="pill-ok">Équitable</span>':'<span class="pill-warn">Vérifier</span>'}</td></tr>`;
+  });
+  document.getElementById('recap-table').innerHTML=html+'</tbody>';
+}
+
+function renderLegend(){
+  let html='';
+  ALL_TOURNEES.forEach(t=>{
+    const label=t===TOURNEE_COURTE?'T2 — Toulouse (2h) ⚡':`${t} — Tournée longue`;
+    html+=`<div class="legend-item"><div class="leg-dot" style="background:${T_MINI[t]};border-color:${T_MINITXT[t]}"></div>${label}</div>`;
+  });
+  document.getElementById('legend').innerHTML=html;
+}
+
+function renderSettings(){
+  let html='';
+  drivers.forEach((dr,i)=>{html+=`<div class="driver-row"><span class="av" style="background:${AV_COLORS[i]};color:${AV_TEXT[i]}">${ini(dr)}</span><input type="text" value="${dr}" id="drv-${i}" placeholder="Nom du chauffeur"/></div>`;});
+  document.getElementById('driver-inputs').innerHTML=html;
+  const sel=document.getElementById('abs-driver');
+  sel.innerHTML=drivers.map((dr,i)=>`<option value="${i}">${dr}</option>`).join('');
+  let absHtml='';
+  drivers.forEach(dr=>{(absences[dr]||[]).forEach(d=>{const dt=new Date(d+'T12:00:00');absHtml+=`<div class="abs-item"><span><strong>${dr}</strong> — ${dt.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'})}</span><button class="del-btn" onclick="removeAbsence('${dr}','${d}')">✕</button></div>`;});});
+  document.getElementById('abs-list').innerHTML=absHtml||'<p style="font-size:12px;color:var(--text3);padding:8px 0">Aucune absence enregistrée.</p>';
+}
+
+function saveDriverNames(){
+  const old=[...drivers];
+  drivers=drivers.map((_,i)=>document.getElementById('drv-'+i)?.value.trim()||drivers[i]);
+  const newAbs={};old.forEach((od,i)=>{if(absences[od])newAbs[drivers[i]]=absences[od];});absences=newAbs;
+  saveData();renderAll();
+}
+
+function addAbsence(){
+  const idx=parseInt(document.getElementById('abs-driver').value);
+  const d=document.getElementById('abs-date').value;
+  if(!d)return;
+  const dr=drivers[idx];
+  if(!absences[dr])absences[dr]=[];
+  if(!absences[dr].includes(d))absences[dr].push(d);
+  overrides={};saveData();renderAll();
+}
+
+function removeAbsence(dr,d){
+  if(absences[dr])absences[dr]=absences[dr].filter(x=>x!==d);
+  overrides={};saveData();renderAll();
+}
+
+function openModal(k,dr,current){
+  modalSlot={k,dr,current};
+  const dt=new Date(k+'T12:00:00');
+  document.getElementById('modal-title').textContent=dr;
+  document.getElementById('modal-sub').textContent=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const sel=document.getElementById('modal-select');
+  sel.innerHTML=ALL_TOURNEES.map(t=>`<option value="${t}" ${t===current?'selected':''}>${t}${t===TOURNEE_COURTE?' — Toulouse (2h) ⚡':' — Tournée longue (6-8h)'}</option>`).join('');
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-bg').classList.remove('open');modalSlot=null;}
+function confirmChange(){if(!modalSlot)return;overrides[modalSlot.k+':'+modalSlot.dr]=document.getElementById('modal-select').value;saveData();closeModal();renderAll();}
+function showTab(name,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));btn.classList.add('active');document.getElementById('section-'+name).classList.add('active');}
+document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+initDate();loadData();
+</script>
+</body>
+</html>
